@@ -1,0 +1,7 @@
+all_stock_data_2015-2025_sorted/all_stock_data_2015-2025_sorted.csv的头两行如下：
+ts_code	trade_date	open	high	low	close	pre_close	change	pct_chg	vol	amount
+000001.SZ	20151102	11.27	11.32	11.1	11.14	11.36	-0.22	-1.94	484435.81	544000.187
+
+注意：
+ts_code中".SZ"后缀对应“全部沪深A股日交易数据_按月拆分_20240901_20251030”中code的"szse."的前缀
+ts_code中".SH"后缀对应“全部沪深A股日交易数据_按月拆分_20240901_20251030”中code的"sse."的前缀
