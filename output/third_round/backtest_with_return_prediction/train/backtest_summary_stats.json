@@ -1,0 +1,10 @@
+{
+  "total_events": 97,
+  "avg_return": 0.004968086092768933,
+  "total_return": 0.48190435099858653,
+  "avg_sharpe_ratio": 0.0046407491244771296,
+  "avg_max_drawdown": -0.046287131346480714,
+  "avg_win_rate": 0.5017345127434407,
+  "total_trades": 103,
+  "total_transaction_cost": 0.024250000000000008
+}

@@ -427,6 +427,8 @@ def calculate_event_intensity_breadth(
     event_start_date: str,
     event_estimated_end_date: str,
     estimation_window: int = 252,
+    estimation_start_date: Optional[str] = None,
+    estimation_end_date: Optional[str] = None,
     initial_window_length: int = 30,
     stability_test_window: int = 30,
     factor_type: str = "circulating",
@@ -447,7 +449,11 @@ def calculate_event_intensity_breadth(
     event_estimated_end_date : str
         事件预估结束日期（YYYY-MM-DD）
     estimation_window : int, default=252
-        三因子模型估计窗口长度（交易日）
+        三因子模型估计窗口长度（交易日），当estimation_start_date和estimation_end_date为None时使用
+    estimation_start_date : Optional[str], default=None
+        估计窗口开始日期（YYYY-MM-DD），如果提供则使用固定日期范围
+    estimation_end_date : Optional[str], default=None
+        估计窗口结束日期（YYYY-MM-DD），如果提供则使用固定日期范围
     initial_window_length : int, default=30
         初始预测终点相对起点的长度L（交易日）
     stability_test_window : int, default=30
@@ -467,6 +473,12 @@ def calculate_event_intensity_breadth(
     -------
     pd.DataFrame
         包含 date, intensity, breadth, kernel_0 到 kernel_5 列的DataFrame
+    
+    Note
+    ----
+    - 如果同时提供了estimation_start_date和estimation_end_date，则使用固定日期范围作为估计窗口
+    - 否则使用相对交易日数量（estimation_window）作为估计窗口
+    - 固定日期范围模式适用于实测功能，确保所有股票使用相同的估计窗口日期范围
     """
     pass
 ```
@@ -2244,6 +2256,281 @@ summary_df = analyzer.run_backtest(
 - `documents/建模补充修改.md`：第三问新建模需求
 - `GARCH参数.json`（根目录）：GARCH模型参数文件
 
+## 15. 实测功能
+
+### 15.1 功能概述
+
+实测功能实现了针对未来事件的完整分析流程，支持从事件JSON文件读取事件信息，自动完成事件分析、特征提取、聚类预测、波动率预测和投资组合收益率计算，并生成结构化的分析报告。
+
+**设计原则**：默认参数完全满足实测需求，用户通常无需指定任何参数即可使用。
+
+### 15.2 核心模块
+
+#### 15.2.1 实测分析器（RealTestAnalyzer）
+
+**功能**：实现完整的实测分析流程
+
+**实现位置**：`baycup/real_test_analyzer.py`
+
+**主要功能**：
+
+1. **数据加载**
+   - 默认使用新的实测数据路径（与回测功能分离）
+   - 自动加载训练好的分类器、强度预测器和GARCH参数
+   - 支持自定义数据路径（可选）
+
+2. **完整分析流程**
+   - **步骤1**：使用EventAnalyzer计算事件强度和广度（整个事件窗口）
+     - **固定日期范围估计窗口**：使用固定日期范围（2024-01-01至2025-11-09）作为三因子模型估计窗口，符合实测建模文档要求
+     - 所有股票使用相同的估计窗口日期范围，确保模型估计的一致性
+     - 如果数据不足，会给出警告但继续使用可用数据
+   - **步骤2-3**：提取前期窗口数据（前3个交易日）
+   - **步骤4**：提取18个前期特征（F1-F18）
+   - **步骤5**：使用分类器预测聚类标签（0/1/2）或使用强制指定的簇
+     - 支持通过`force_cluster`参数强制指定聚类标签（0/1/2）
+     - 默认值为None，表示自动使用分类器预测（保持原有行为）
+     - 强制指定时，仍会计算并显示聚类概率分布（用于展示）
+   - **步骤6**：根据聚类类型进行波动率预测
+     - 聚类0：先预测Event_intensity，再预测波动率
+     - 聚类1：直接使用基准GARCH模型
+     - 聚类2：使用Interaction_4交互项
+   - **步骤7-8**：构建投资组合并计算收益率（预测窗口）
+   - **步骤9**：应用策略优化（根据波动率预测调整投资组合权重）
+     - 集成`StrategyOptimizer`，根据波动率预测优化投资组合权重
+     - 使用当日的波动率预测作为方差来优化当日权重（在实测场景中可以使用当日预测）
+     - 预期收益率基于前3天的平均异常收益计算（使用`compute_directional_signal`方法）
+     - 权重范围：[0.5, 1.0]，交易成本：0.05%，CVaR限制：3%
+     - 计算优化后的投资组合收益率（考虑权重和交易成本）
+     - 优化后的收益率会因聚类选择而不同（因为波动率预测不同）
+
+3. **接口设计**
+   - `analyze_from_json()`: 从JSON文件读取事件并分析（最简使用方式）
+     - 支持`force_cluster`参数（Optional[int]），用于强制指定聚类标签
+   - `analyze_real_test_event()`: 手动指定事件信息进行分析
+     - 支持`force_cluster`参数（Optional[int]），用于强制指定聚类标签
+     - 支持`estimation_start_date`参数（默认："2024-01-01"），估计窗口开始日期
+     - 支持`estimation_end_date`参数（默认："2025-11-09"），估计窗口结束日期
+     - 使用固定日期范围作为估计窗口，符合实测建模文档要求
+
+**默认数据路径**（实测功能专用）：
+- 股票交易数据：`all_stock_data_2014-2025_sorted/all_stock_data_2014-2025_sorted.csv`
+- 三因子模型数据：`三因子模型指标(日)000135252(仅供上海大学使用)/STK_MKT_THRFACDAY.csv`
+- 无风险利率数据：`无风险利率文件200917093(仅供上海大学使用)/TRD_Nrrate.csv`
+- 事件文件：`test_events.json`（根目录）
+
+**模型文件路径**：
+- 分类器：`output/third_round/models/classifier_xgboost.pkl`
+- 强度预测器：`output/third_round/models/intensity_predictor_xgboost.pkl`
+- GARCH参数：`documents/GARCH参数.json`
+
+**策略优化器**：
+- 已集成`StrategyOptimizer`，默认参数：
+  - 交易成本：0.05%（0.0005）
+  - CVaR限制：3%（0.03）
+  - 置信水平：95%
+  - 权重范围：[0.5, 1.0]
+
+#### 15.2.2 实测报告生成器（RealTestReportGenerator）
+
+**功能**：生成结构化的实测分析报告
+
+**实现位置**：`baycup/real_test_report_generator.py`
+
+**主要功能**：
+
+1. **JSON报告生成**
+   - 事件基本信息
+   - 前期特征值（18个）
+   - 类别判别结果（聚类标签、概率分布）
+   - Event_intensity预测结果（如适用）
+   - 波动率预测统计
+   - 投资组合收益率统计（原始等权重收益率）
+   - 优化后投资组合收益率统计（根据波动率预测调整权重后的收益率）
+   - 关键指标统计（累计收益率、夏普比率、最大回撤等）
+   - 优化信息（平均权重、交易次数、总交易成本等）
+
+2. **CSV数据文件导出**
+   - 波动率预测时间序列（日期、方差、波动率）
+   - 投资组合收益率时间序列（日期、日收益率、累计收益率）
+   - 优化后投资组合收益率时间序列（日期、优化后收益率、累计收益率、权重、CVaR）
+
+3. **可视化图表生成**
+   - 前期特征条形图（F1-F18）
+   - 波动率预测时序图
+   - 投资组合收益率时序图（日收益率和累计收益率）
+
+**输出目录结构**：
+```
+output/real_test/
+├── report.json                           # JSON报告
+├── volatility_forecast.csv                # 波动率预测序列
+├── portfolio_returns.csv                  # 投资组合收益率序列（原始等权重）
+├── optimized_portfolio_returns.csv        # 优化后投资组合收益率序列
+└── figures/
+    ├── early_features.png                 # 前期特征图
+    ├── volatility_forecast.png            # 波动率预测图
+    └── portfolio_returns.png              # 投资组合收益率图
+```
+
+### 15.3 命令行接口
+
+**实现位置**：`real_test.py`
+
+**使用方式**：
+
+```bash
+# 最简使用方式（使用所有默认参数）
+uv run python real_test.py
+
+# 指定输出目录
+uv run python real_test.py --output-dir output/real_test
+
+# 指定事件文件
+uv run python real_test.py --events-json test_events.json
+
+# 自定义数据路径（通常不需要）
+uv run python real_test.py \
+  --stock-data-path "all_stock_data_2014-2025_sorted/all_stock_data_2014-2025_sorted.csv" \
+  --factor-data-path "三因子模型指标(日)000135252(仅供上海大学使用)/STK_MKT_THRFACDAY.csv" \
+  --risk-free-rate-path "无风险利率文件200917093(仅供上海大学使用)/TRD_Nrrate.csv"
+```
+
+**参数说明**：
+- `--events-json`: 事件JSON文件路径（默认：`test_events.json`）
+- `--output-dir`: 输出目录（默认：`output/real_test`）
+- `--stock-data-path`: 股票数据路径（可选，默认使用实测数据）
+- `--factor-data-path`: 三因子数据路径（可选，默认使用实测数据）
+- `--risk-free-rate-path`: 无风险利率路径（可选，默认使用实测数据）
+- `--models-dir`: 模型文件目录（默认：`output/third_round/models`）
+- `--garch-params-path`: GARCH参数JSON文件路径（默认：`documents/GARCH参数.json`）
+- `--force-cluster`: 强制指定判别类型时判定的簇（0/1/2），默认None表示自动决定（默认：None）
+  - 当指定此参数时，系统将使用指定的簇进行后续分析，而不是使用分类器自动预测
+  - 不同参数的结果建议保存在不同的输出目录（如：`output/real_test_0`、`output/real_test_1`、`output/real_test_2`）
+  - 自动预测的结果保存在默认目录（`output/real_test`）
+
+### 15.4 Python API
+
+**使用示例**：
+
+```python
+from baycup.real_test_analyzer import RealTestAnalyzer
+from baycup.real_test_report_generator import RealTestReportGenerator
+
+# 最简使用方式：无需指定任何参数
+analyzer = RealTestAnalyzer()
+results = analyzer.analyze_from_json()
+
+# 生成报告
+report_generator = RealTestReportGenerator(output_dir="output/real_test")
+report_files = report_generator.generate_report(results)
+
+# 或手动指定事件信息
+analyzer = RealTestAnalyzer()
+results = analyzer.analyze_real_test_event(
+    event_start_date="2025-11-10",
+    event_end_date="2025-11-14",
+    stock_codes=["300785.SZ", "002315.SZ", ...],
+    force_cluster=None  # 可选：强制指定聚类标签（0/1/2），None表示自动预测
+)
+```
+
+### 15.5 事件JSON格式
+
+事件JSON文件格式：
+
+```json
+["事件开始日期", "事件结束日期", ["股票代码1", "股票代码2", ...], "事件描述"]
+```
+
+示例：
+
+```json
+["2025-11-10", "2026-05-10", ["300785.SZ", "002315.SZ", ...], "事件描述文本"]
+```
+
+### 15.6 技术特性
+
+1. **日期处理**
+   - 自动处理非交易日（周末、节假日）
+   - 使用实际交易日进行窗口划分
+   - 前期特征提取窗口：前3个交易日
+   - 波动率预测窗口：第4个交易日开始至事件结束
+
+2. **模型兼容性**
+   - 自动加载训练好的模型文件
+   - 处理模型文件缺失的情况（提供清晰的错误提示）
+   - 支持不同聚类类型的波动率预测
+
+3. **异常处理**
+   - 数据缺失处理（某日某股票无数据）
+   - 模型预测失败的处理
+   - 文件读写异常处理
+   - 提供清晰的错误信息和日志
+
+4. **数据路径管理**
+   - 实测功能使用独立的数据路径（与回测功能分离）
+   - 保持向后兼容（回测功能不受影响）
+   - 支持自定义数据路径
+
+5. **强制指定聚类功能**
+   - 支持通过`--force-cluster`参数强制指定判别类型时判定的簇
+   - 默认值为None（自动决定），保持原有行为不变
+   - 强制指定时，后续波动率预测、投资组合构建等步骤基于指定的簇进行
+   - 建议将不同参数的结果保存在不同目录，便于对比分析
+
+6. **固定日期范围估计窗口**
+   - 支持使用固定日期范围（2024-01-01至2025-11-09）作为三因子模型估计窗口
+   - 符合实测建模文档要求：使用固定日期范围拟合Fama-French三因子模型
+   - 所有股票使用相同的估计窗口日期范围，确保模型估计的一致性
+   - 如果数据不足，会给出警告但继续使用可用数据
+   - 向后兼容：如果不提供固定日期范围，仍使用相对交易日数量方法
+
+### 15.7 输出结果说明
+
+**JSON报告**包含：
+- 事件基本信息（日期、股票列表）
+- 前期特征值（18个特征）
+- 分类结果（预测聚类、概率分布）
+- 波动率预测统计
+- 投资组合收益率统计
+- 关键指标（累计收益率、夏普比率、最大回撤等）
+
+**CSV文件**包含时间序列数据，便于进一步分析。
+
+**可视化图表**提供直观的结果展示。
+
+### 15.8 参考依据
+
+- `documents/实测建模文档.md`：实测功能需求说明
+- `test_events.json`：实测事件JSON文件格式示例
+
+## 16. 版本历史
+
+| 版本 | 日期 | 作者 | 说明 |
+|------|------|------|------|
+| 1.0 | 2025-01-XX | AI Assistant | 初始版本（第一轮分析） |
+| 2.0 | 2025-01-XX | AI Assistant | 添加第二轮分析功能（特征提取、聚类、分布拟合） |
+| 2.1 | 2025-01-XX | AI Assistant | 添加聚类评估工具、三维PCA可视化、PCA载荷矩阵分析 |
+| 2.2 | 2025-01-XX | AI Assistant | 添加分布拟合可视化功能、输出目录备份机制、优化图表布局和字体设置 |
+| 3.0 | 2025-01-XX | AI Assistant | 添加第二问波动率预测模型（GJR-GARCH模型、面板数据构建、多因子扩展） |
+| 3.1 | 2025-01-XX | AI Assistant | 改进模型选择逻辑：修复AIC/BIC提取、键名处理、错误处理，确保模型选择稳健性 |
+| 3.2 | 2025-01-XX | AI Assistant | 实现第十节波动模型优化：事件簇0的3个优化尝试、事件簇1和2的2个优化尝试、PCA分析、交互项构造、面板数据缓存机制 |
+| 3.3 | 2025-01-XX | AI Assistant | 完善第十节优化策略：事件簇1和2的所有因子（交互项和PCA主成分）相对于收益率序列滞后一期处理 |
+| 3.4 | 2025-01-XX | AI Assistant | 实现市场冲击计算功能：事件簇1和2的所有因子在滞后后乘以本事件昨日的市场冲击 ε_{t-1}^2，正确处理事件边界 |
+| 3.5 | 2025-01-XX | AI Assistant | 实现第十一章节替代投资组合构建方法：针对事件簇1和2，使用绝对收益率投资组合重新建模，避免多空抵消问题 |
+| 3.6 | 2025-01-XX | AI Assistant | 实现绝对收益率序列的中心化处理：按Event_ID分组进行去均值处理，满足GARCH模型要求，簇1强制要求启用 |
+| 3.7 | 2025-01-XX | AI Assistant | 增强结果保存和可视化：完整保存GARCH参数、条件波动率序列、诊断统计；创建可视化模块（5种图表）；生成HTML可视化报告 |
+| 4.0 | 2025-01-XX | AI Assistant | 实现第三问事件驱动型投资策略：监督分类模型、Event_Intensity预测器、波动率递归预测、策略优化器、回测系统 |
+| 4.1 | 2025-01-XX | AI Assistant | 修复回测分析器：修正活跃事件判断逻辑（从total_return != 0改为num_trades > 0），修复HTML报告生成错误 |
+| 5.0 | 2025-11-15 | AI Assistant | 实现实测功能：RealTestAnalyzer、RealTestReportGenerator、real_test.py主程序，支持未来事件的完整分析流程 |
+| 5.1 | 2025-11-15 | AI Assistant | 实测功能增强：添加`--force-cluster`参数，支持强制指定判别类型时判定的簇（0/1/2），默认None表示自动决定，保持向后兼容 |
+| 5.2 | 2025-11-15 | AI Assistant | 实测功能完善：实现固定日期范围估计窗口支持，EventAnalyzer支持estimation_start_date和estimation_end_date参数，实测功能使用固定日期范围（2024-01-01至2025-11-09）作为三因子模型估计窗口，完全符合实测建模文档要求 |
+| 5.3 | 2025-11-15 | AI Assistant | 实测功能策略优化集成：在RealTestAnalyzer中集成StrategyOptimizer，实现根据波动率预测调整投资组合权重的功能；使用当日的波动率预测来优化当日权重（而非前一日），确保不同聚类的波动率预测差异体现在优化结果中；更新报告生成器，包含优化后的收益率统计和CSV文件 |
+| 4.2 | 2025-01-XX | AI Assistant | 过拟合控制：降低模型复杂度（减少树的数量和深度），增加正则化（L1/L2），实施数据集划分（训练集=聚类结果事件，测试集=B_E(1)>=6且<10的事件），添加测试集评估 |
+| 4.3 | 2025-01-XX | AI Assistant | 实现第三问新建模需求：超参数网格化回测（12种参数组合）、数据集划分调整（训练集=聚类结果事件，测试集=B_E(1)>=6且<10的事件）、权重约束优化（[0.5,1.0]区间）、聚簇类型风险调整（类型0和2的负向收益率变为1/3）、测试集事件数据生成功能 |
+| 4.4 | 2025-01-XX | AI Assistant | 修复统计口径问题：改进_load_test_events方法，从filter_reason中直接提取B_E(1)值（使用正则表达式），添加注释说明max_breadth字段含义；修复回测系统100%胜率问题：将使用intensity（绝对值）作为收益率代理的代码替换为使用真实的等权重组合收益率，修复位置包括run_backtest()和prepare_events_for_backtest()方法，确保回测结果真实反映策略表现 |
+| 4.5 | 2025-01-XX | AI Assistant | 撤销聚簇类型风险调整：移除对聚簇类型0和2的事件负向预期收益率除以三的逻辑，恢复为使用原始预期收益率值 |
+| 4.6 | 2025-01-XX | AI Assistant | 修复交易成本和测试集回测问题：显式设置交易成本为0.05%（0.0005），确保StrategyOptimizer和Backtester都使用正确的交易成本；修复测试集回测数据缺失问题，在run_backtest_with_return_prediction()方法中添加从output/test_events目录加载测试集事件数据的逻辑，确保测试集回测能够正常执行并生成结果 |
 
 ---
 

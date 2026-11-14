@@ -24,6 +24,7 @@
 - ✅ **第十节波动模型优化**：针对不同事件簇实现差异化优化策略（时滞效应、移动平均、交互项、核函数PCA）
 - ✅ **第十一章节替代投资组合方法**：针对事件簇1和2，支持使用绝对收益率投资组合重新建模，避免多空抵消问题
 - ✅ **第三问：事件驱动型投资策略**：完整的事件驱动型投资策略系统，包括监督分类模型、变量预测、波动率计算、策略优化和回测系统
+- ✅ **实测功能**：支持未来事件的完整分析流程，包括事件分析、特征提取、聚类预测、波动率预测和投资组合收益率计算，自动生成结构化报告
 
 ## 安装
 
@@ -420,6 +421,136 @@ uv run python -m baycup.third_round_analyzer --action all --grid-backtest --gene
 
 详细说明请参考 [规格说明书](docs/done-specs.md) 第14节。
 
+### 实测功能
+
+针对未来事件的完整分析流程，支持从事件JSON文件读取事件信息，自动完成事件分析、特征提取、聚类预测、波动率预测、投资组合收益率计算和策略优化，并生成结构化的分析报告。
+
+**设计原则**：默认参数完全满足实测需求，用户通常无需指定任何参数即可使用。
+
+**核心功能**：
+- 事件分析和特征提取（18个前期特征）
+- 聚类预测（支持自动预测或强制指定）
+- 波动率预测（根据聚类类型使用不同的GARCH模型）
+- 策略优化（根据波动率预测调整投资组合权重，考虑交易成本和CVaR约束）
+- 生成完整的分析报告（JSON、CSV、可视化图表）
+
+#### 前提条件
+
+运行实测功能前，需要先完成：
+1. 第三问的模型训练（生成 `output/third_round/models/` 目录下的模型文件）
+2. 第二问波动率分析（生成GARCH参数，保存在 `documents/GARCH参数.json`）
+
+#### 使用方法
+
+```bash
+# 最简使用方式（使用所有默认参数）
+uv run python real_test.py
+
+# 指定输出目录
+uv run python real_test.py --output-dir output/real_test
+
+# 指定事件文件
+uv run python real_test.py --events-json test_events.json
+
+# 自定义数据路径（通常不需要）
+uv run python real_test.py \
+  --stock-data-path "all_stock_data_2014-2025_sorted/all_stock_data_2014-2025_sorted.csv" \
+  --factor-data-path "三因子模型指标(日)000135252(仅供上海大学使用)/STK_MKT_THRFACDAY.csv" \
+  --risk-free-rate-path "无风险利率文件200917093(仅供上海大学使用)/TRD_Nrrate.csv"
+
+# 强制指定聚类（0/1/2）
+uv run python real_test.py --force-cluster 0 --output-dir output/real_test_0
+uv run python real_test.py --force-cluster 1 --output-dir output/real_test_1
+uv run python real_test.py --force-cluster 2 --output-dir output/real_test_2
+```
+
+**参数说明**：
+- `--events-json`: 事件JSON文件路径（默认：`test_events.json`）
+- `--output-dir`: 输出目录（默认：`output/real_test`）
+- `--stock-data-path`: 股票数据路径（可选，默认使用实测数据）
+- `--factor-data-path`: 三因子数据路径（可选，默认使用实测数据）
+- `--risk-free-rate-path`: 无风险利率路径（可选，默认使用实测数据）
+- `--models-dir`: 模型文件目录（默认：`output/third_round/models`）
+- `--garch-params-path`: GARCH参数JSON文件路径（默认：`documents/GARCH参数.json`）
+- `--force-cluster`: 强制指定判别类型时判定的簇（0/1/2），默认None表示自动决定（默认：None）
+  - 当指定此参数时，系统将使用指定的簇进行后续分析，而不是使用分类器自动预测
+  - 不同聚类会产生不同的波动率预测，进而影响策略优化的结果
+
+**输出文件**：
+- `report.json`: 完整的分析结果（包含原始收益率和优化后收益率）
+- `volatility_forecast.csv`: 波动率预测时间序列
+- `portfolio_returns.csv`: 原始等权重投资组合收益率
+- `optimized_portfolio_returns.csv`: 优化后的投资组合收益率（包含权重和CVaR信息）
+- `figures/`: 可视化图表目录
+  - 建议将不同参数的结果保存在不同目录（如：`output/real_test_0`、`output/real_test_1`、`output/real_test_2`），便于对比分析
+
+**事件JSON格式**：
+
+```json
+["事件开始日期", "事件结束日期", ["股票代码1", "股票代码2", ...], "事件描述"]
+```
+
+示例：
+
+```json
+["2025-11-10", "2026-05-10", ["300785.SZ", "002315.SZ", ...], "事件描述文本"]
+```
+
+**输出文件**（`output/real_test/`）：
+- `report.json`: JSON格式的完整分析报告
+- `volatility_forecast.csv`: 波动率预测时间序列
+- `portfolio_returns.csv`: 投资组合收益率时间序列
+- `figures/early_features.png`: 前期特征条形图（F1-F18）
+- `figures/volatility_forecast.png`: 波动率预测时序图
+- `figures/portfolio_returns.png`: 投资组合收益率时序图
+
+**功能说明**：
+- **事件分析**：使用EventAnalyzer计算事件强度和广度（整个事件窗口）
+  - **固定日期范围估计窗口**：使用固定日期范围（2024-01-01至2025-11-09）作为三因子模型估计窗口，符合实测建模文档要求
+  - 所有股票使用相同的估计窗口日期范围，确保模型估计的一致性
+- **特征提取**：提取18个前期特征（前3个交易日）
+- **聚类预测**：使用训练好的分类器预测事件聚类标签（0/1/2），或使用`--force-cluster`参数强制指定
+  - 默认行为：自动使用分类器预测聚类标签
+  - 强制指定：通过`--force-cluster`参数指定簇（0/1/2），系统将基于指定的簇进行后续分析
+  - 无论自动预测还是强制指定，都会计算并显示聚类概率分布（用于展示）
+- **波动率预测**：根据聚类类型进行波动率预测
+  - 聚类0：先预测Event_intensity，再预测波动率
+  - 聚类1：直接使用基准GARCH模型
+  - 聚类2：使用Interaction_4交互项
+- **投资组合收益率**：构建等权重投资组合并计算收益率（预测窗口）
+- **报告生成**：自动生成JSON报告、CSV数据文件和可视化图表
+
+**默认数据路径**（实测功能专用）：
+- 股票交易数据：`all_stock_data_2014-2025_sorted/all_stock_data_2014-2025_sorted.csv`
+- 三因子模型数据：`三因子模型指标(日)000135252(仅供上海大学使用)/STK_MKT_THRFACDAY.csv`
+- 无风险利率数据：`无风险利率文件200917093(仅供上海大学使用)/TRD_Nrrate.csv`
+
+**Python API使用**：
+
+```python
+from baycup.real_test_analyzer import RealTestAnalyzer
+from baycup.real_test_report_generator import RealTestReportGenerator
+
+# 最简使用方式：无需指定任何参数
+analyzer = RealTestAnalyzer()
+results = analyzer.analyze_from_json()
+
+# 生成报告
+report_generator = RealTestReportGenerator(output_dir="output/real_test")
+report_files = report_generator.generate_report(results)
+
+# 或手动指定事件信息
+analyzer = RealTestAnalyzer()
+results = analyzer.analyze_real_test_event(
+    event_start_date="2025-11-10",
+    event_end_date="2025-11-14",
+    stock_codes=["300785.SZ", "002315.SZ", ...],
+    force_cluster=None  # 可选：强制指定聚类标签（0/1/2），None表示自动预测
+)
+```
+
+详细说明请参考 [规格说明书](docs/done-specs.md) 第15节。
+
 ### Python API使用
 
 ```python
@@ -515,7 +646,9 @@ BayCup/
 │   ├── backtest_report_generator.py # 回测报告生成器（第三问）
 │   ├── grid_backtester.py # 网格化回测器（第三问）
 │   ├── return_predictor.py # 收益预测模型（第三问）
-│   └── third_round_analyzer.py # 第三问主分析器
+│   ├── third_round_analyzer.py # 第三问主分析器
+│   ├── real_test_analyzer.py # 实测分析器（实测功能）
+│   └── real_test_report_generator.py # 实测报告生成器（实测功能）
 ├── docs/                      # 文档目录
 │   ├── done-specs.md          # 已完成功能规格说明书（面向开发者）
 │   └── todo-specs.md          # 待完成功能规格说明书（面向开发者）
@@ -524,9 +657,11 @@ BayCup/
 │   ├── events/                # 第一问批量分析结果
 │   ├── second_round/          # 第二轮分析结果（特征、聚类、分布拟合）
 │   ├── volatility_models/     # 第二问波动率模型结果
-│   └── third_round/           # 第三问结果（模型、回测）
+│   ├── third_round/           # 第三问结果（模型、回测）
+│   └── real_test/             # 实测功能结果（报告、CSV、图表）
 ├── tests/                     # 测试代码
 ├── main.py                    # 主入口示例
+├── real_test.py               # 实测功能主程序入口
 ├── pyproject.toml             # 项目配置
 └── README.md                  # 本文件
 ```
@@ -551,9 +686,19 @@ BayCup/
 - **银行间同业拆借数据**：`银行间同业拆借数据日度数据224153156(仅供南京财经大学使用)/CMMPI_Uimd.csv`
 
 ### 第三问额外所需数据
-- **GARCH参数文件**：`GARCH参数.json`（根目录，包含三个聚类的GARCH模型参数）
+- **GARCH参数文件**：`documents/GARCH参数.json`（包含三个聚类的GARCH模型参数）
 
-数据日期范围：2015-11-02 至 2025-10-31
+### 实测功能所需数据
+- **股票交易数据**：`all_stock_data_2014-2025_sorted/all_stock_data_2014-2025_sorted.csv`（实测专用）
+- **三因子模型数据**：`三因子模型指标(日)000135252(仅供上海大学使用)/STK_MKT_THRFACDAY.csv`（实测专用）
+- **无风险利率数据**：`无风险利率文件200917093(仅供上海大学使用)/TRD_Nrrate.csv`（实测专用）
+- **事件文件**：`test_events.json`（根目录，实测事件JSON文件）
+- **模型文件**：`output/third_round/models/`（分类器、强度预测器等）
+- **GARCH参数文件**：`documents/GARCH参数.json`
+
+**数据日期范围**：
+- 回测功能：2015-11-02 至 2025-10-31
+- 实测功能：2024-01-01 至 2025-11-14（实测数据）
 
 详细的数据格式要求和说明请参考 [规格说明书](docs/done-specs.md)。
 

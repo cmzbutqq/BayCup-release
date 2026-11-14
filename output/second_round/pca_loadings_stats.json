@@ -1,0 +1,153 @@
+{
+  "n_original_features": 20,
+  "n_components": 20,
+  "n_components_total": 20,
+  "pca_variance_threshold": 0.95,
+  "cumulative_variance_ratio": 0.9999999999999999,
+  "explained_variance_ratios": [
+    0.26492045934995956,
+    0.1675754084714769,
+    0.13840437257346513,
+    0.0675169639024189,
+    0.05849767460766369,
+    0.0545997373245161,
+    0.04764301259622245,
+    0.03933233815215534,
+    0.03482977571771397,
+    0.02733876840026411,
+    0.025130476769197087,
+    0.02078871629586835,
+    0.019255821748734074,
+    0.015887399881742977,
+    0.007839239776490328,
+    0.005649989047259596,
+    0.002937367786239418,
+    0.0007397134517113954,
+    0.0006157628702340248,
+    0.0004970012766666582
+  ],
+  "feature_names": [
+    "L_i",
+    "B_E_1",
+    "cumulative_kernel_0",
+    "mean_intensity",
+    "mean_kernel_1",
+    "mean_kernel_2",
+    "mean_kernel_3",
+    "mean_kernel_4",
+    "mean_kernel_5",
+    "max_intensity",
+    "max_intensity_time_ratio",
+    "max_kernel_1",
+    "max_kernel_1_time_ratio",
+    "half_life_ratio",
+    "std_intensity",
+    "kernel_4_time_correlation",
+    "intensity_quality_deviation",
+    "asymmetry_stability",
+    "persistence_stability",
+    "rise_fall_asymmetry"
+  ],
+  "loadings_summary": {
+    "PC1": {
+      "explained_variance_ratio": 0.26492045934995956,
+      "max_loading_feature": "mean_intensity",
+      "max_loading_value": 0.38850368419314146
+    },
+    "PC2": {
+      "explained_variance_ratio": 0.1675754084714769,
+      "max_loading_feature": "B_E_1",
+      "max_loading_value": 0.4697028986693222
+    },
+    "PC3": {
+      "explained_variance_ratio": 0.13840437257346513,
+      "max_loading_feature": "max_kernel_1_time_ratio",
+      "max_loading_value": 0.4523423393563738
+    },
+    "PC4": {
+      "explained_variance_ratio": 0.0675169639024189,
+      "max_loading_feature": "persistence_stability",
+      "max_loading_value": 0.6394833696529234
+    },
+    "PC5": {
+      "explained_variance_ratio": 0.05849767460766369,
+      "max_loading_feature": "rise_fall_asymmetry",
+      "max_loading_value": 0.5231474140924881
+    },
+    "PC6": {
+      "explained_variance_ratio": 0.0545997373245161,
+      "max_loading_feature": "intensity_quality_deviation",
+      "max_loading_value": 0.5816202383509088
+    },
+    "PC7": {
+      "explained_variance_ratio": 0.04764301259622245,
+      "max_loading_feature": "asymmetry_stability",
+      "max_loading_value": 0.6642967590040828
+    },
+    "PC8": {
+      "explained_variance_ratio": 0.03933233815215534,
+      "max_loading_feature": "mean_kernel_2",
+      "max_loading_value": 0.6822965251108445
+    },
+    "PC9": {
+      "explained_variance_ratio": 0.03482977571771397,
+      "max_loading_feature": "kernel_4_time_correlation",
+      "max_loading_value": 0.4599179591592597
+    },
+    "PC10": {
+      "explained_variance_ratio": 0.02733876840026411,
+      "max_loading_feature": "persistence_stability",
+      "max_loading_value": 0.5924948264948234
+    },
+    "PC11": {
+      "explained_variance_ratio": 0.025130476769197087,
+      "max_loading_feature": "rise_fall_asymmetry",
+      "max_loading_value": 0.4608291225636293
+    },
+    "PC12": {
+      "explained_variance_ratio": 0.02078871629586835,
+      "max_loading_feature": "kernel_4_time_correlation",
+      "max_loading_value": 0.4879083420658239
+    },
+    "PC13": {
+      "explained_variance_ratio": 0.019255821748734074,
+      "max_loading_feature": "L_i",
+      "max_loading_value": 0.48480636831388707
+    },
+    "PC14": {
+      "explained_variance_ratio": 0.015887399881742977,
+      "max_loading_feature": "mean_kernel_3",
+      "max_loading_value": 0.48125635881542234
+    },
+    "PC15": {
+      "explained_variance_ratio": 0.007839239776490328,
+      "max_loading_feature": "intensity_quality_deviation",
+      "max_loading_value": 0.561371183481435
+    },
+    "PC16": {
+      "explained_variance_ratio": 0.005649989047259596,
+      "max_loading_feature": "max_kernel_1_time_ratio",
+      "max_loading_value": 0.7069049929907688
+    },
+    "PC17": {
+      "explained_variance_ratio": 0.002937367786239418,
+      "max_loading_feature": "max_kernel_1",
+      "max_loading_value": 0.5607416013307371
+    },
+    "PC18": {
+      "explained_variance_ratio": 0.0007397134517113954,
+      "max_loading_feature": "mean_intensity",
+      "max_loading_value": 0.7664050501821775
+    },
+    "PC19": {
+      "explained_variance_ratio": 0.0006157628702340248,
+      "max_loading_feature": "max_intensity",
+      "max_loading_value": 0.6656555457819916
+    },
+    "PC20": {
+      "explained_variance_ratio": 0.0004970012766666582,
+      "max_loading_feature": "B_E_1",
+      "max_loading_value": 0.676274438448611
+    }
+  }
+}

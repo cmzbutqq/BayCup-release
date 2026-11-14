@@ -1,0 +1,315 @@
+{
+  "summary": {
+    "total_events": 97,
+    "avg_return": 0.004968086092768933,
+    "total_return": 0.48190435099858653,
+    "avg_sharpe_ratio": 0.0046407491244771296,
+    "avg_max_drawdown": -0.046287131346480714,
+    "avg_win_rate": 0.5017345127434407,
+    "total_trades": 103,
+    "total_transaction_cost": 0.024250000000000008
+  },
+  "by_cluster": {
+    "cluster_0": {
+      "event_count": 41,
+      "active_event_count": 41,
+      "inactive_event_count": 0,
+      "avg_return": 0.002268301597331642,
+      "std_return": 0.046318860170768195,
+      "median_return": 0.005389515057503846,
+      "min_return": -0.0947881005667649,
+      "max_return": 0.1180648340088799,
+      "avg_sharpe_ratio": -0.16158873241992433,
+      "avg_win_rate": 0.5054813234910023,
+      "avg_max_drawdown": -0.04072566441779959,
+      "avg_num_trades": 1.048780487804878,
+      "total_trades": 43,
+      "avg_transaction_cost": 0.00025,
+      "total_transaction_cost": 0.01025
+    },
+    "cluster_1": {
+      "event_count": 36,
+      "active_event_count": 36,
+      "inactive_event_count": 0,
+      "avg_return": 0.006640493440316293,
+      "std_return": 0.04499126063495082,
+      "median_return": 0.0007254833003237371,
+      "min_return": -0.09113998506000309,
+      "max_return": 0.11391337327537454,
+      "avg_sharpe_ratio": 0.3276649646509777,
+      "avg_win_rate": 0.49711999608081064,
+      "avg_max_drawdown": -0.0375378806330524,
+      "avg_num_trades": 1.0277777777777777,
+      "total_trades": 37,
+      "avg_transaction_cost": 0.00025,
+      "total_transaction_cost": 0.009000000000000001
+    },
+    "cluster_2": {
+      "event_count": 20,
+      "active_event_count": 20,
+      "inactive_event_count": 0,
+      "avg_return": 0.007492311082830133,
+      "std_return": 0.06960853386508467,
+      "median_return": 0.02107321876817303,
+      "min_return": -0.1204187263697527,
+      "max_return": 0.11011500772832883,
+      "avg_sharpe_ratio": -0.23603240165720094,
+      "avg_win_rate": 0.502359680703674,
+      "avg_max_drawdown": -0.07343678983444796,
+      "avg_num_trades": 1.15,
+      "total_trades": 23,
+      "avg_transaction_cost": 0.00025000000000000006,
+      "total_transaction_cost": 0.005000000000000001
+    }
+  },
+  "by_time": {
+    "by_year": [
+      {
+        "year": 2016,
+        "avg_return": -0.005448336343540435,
+        "std_return": 0.04264615712858679,
+        "event_count": 9,
+        "avg_sharpe": -0.9228601054657369,
+        "avg_win_rate": 0.510352702998635,
+        "total_trades": 9
+      },
+      {
+        "year": 2017,
+        "avg_return": -0.001943969472783011,
+        "std_return": 0.02063860164207284,
+        "event_count": 8,
+        "avg_sharpe": -0.14391077579921918,
+        "avg_win_rate": 0.4882440476190476,
+        "total_trades": 8
+      },
+      {
+        "year": 2018,
+        "avg_return": -0.03280039332180095,
+        "std_return": 0.04088997459275882,
+        "event_count": 11,
+        "avg_sharpe": -3.0814434095809675,
+        "avg_win_rate": 0.43731041685587135,
+        "total_trades": 13
+      },
+      {
+        "year": 2019,
+        "avg_return": 0.023325251945656805,
+        "std_return": 0.04327965330436624,
+        "event_count": 13,
+        "avg_sharpe": 2.2465082030720054,
+        "avg_win_rate": 0.5296752756986349,
+        "total_trades": 13
+      },
+      {
+        "year": 2020,
+        "avg_return": -0.00014060260037544538,
+        "std_return": 0.06508565813899797,
+        "event_count": 14,
+        "avg_sharpe": -1.5434596117355974,
+        "avg_win_rate": 0.45327350183936865,
+        "total_trades": 17
+      },
+      {
+        "year": 2021,
+        "avg_return": 0.02109676143912772,
+        "std_return": 0.04984643530473022,
+        "event_count": 10,
+        "avg_sharpe": 1.5652933002410538,
+        "avg_win_rate": 0.5579155515466694,
+        "total_trades": 10
+      },
+      {
+        "year": 2022,
+        "avg_return": 0.005496081098321781,
+        "std_return": 0.06481115559184006,
+        "event_count": 8,
+        "avg_sharpe": 0.3306253676941411,
+        "avg_win_rate": 0.5242723332701781,
+        "total_trades": 9
+      },
+      {
+        "year": 2023,
+        "avg_return": -0.0026458818016006852,
+        "std_return": 0.05136912095728007,
+        "event_count": 9,
+        "avg_sharpe": -0.19522670981630377,
+        "avg_win_rate": 0.4792602074680928,
+        "total_trades": 9
+      },
+      {
+        "year": 2024,
+        "avg_return": 0.020030061106557563,
+        "std_return": 0.05885716945228918,
+        "event_count": 10,
+        "avg_sharpe": 0.9538910890386418,
+        "avg_win_rate": 0.5303762001228268,
+        "total_trades": 10
+      },
+      {
+        "year": 2025,
+        "avg_return": 0.03492233669904436,
+        "std_return": 0.02077021504300348,
+        "event_count": 5,
+        "avg_sharpe": 2.0254157608818497,
+        "avg_win_rate": 0.547332156571287,
+        "total_trades": 5
+      }
+    ],
+    "by_month": [
+      {
+        "month": 1,
+        "avg_return": 0.0347171401309871,
+        "std_return": 0.0582760396587242,
+        "event_count": 7,
+        "avg_sharpe": 1.7181001993541063,
+        "avg_win_rate": 0.5868374302745826,
+        "total_trades": 7
+      },
+      {
+        "month": 2,
+        "avg_return": 0.036073442400303815,
+        "std_return": 0.060185289111678954,
+        "event_count": 10,
+        "avg_sharpe": 1.3193677594566955,
+        "avg_win_rate": 0.569219135908791,
+        "total_trades": 10
+      },
+      {
+        "month": 3,
+        "avg_return": -0.0016341799898893403,
+        "std_return": 0.04482751462202396,
+        "event_count": 11,
+        "avg_sharpe": -0.2384857034175911,
+        "avg_win_rate": 0.49240175815561504,
+        "total_trades": 12
+      },
+      {
+        "month": 4,
+        "avg_return": -0.013164068002514028,
+        "std_return": 0.04246112595344746,
+        "event_count": 11,
+        "avg_sharpe": -0.8229627192311265,
+        "avg_win_rate": 0.4851400500821245,
+        "total_trades": 12
+      },
+      {
+        "month": 5,
+        "avg_return": 5.8730250477312396e-06,
+        "std_return": 0.04905390707710653,
+        "event_count": 8,
+        "avg_sharpe": -0.14556801412144738,
+        "avg_win_rate": 0.4831903568972535,
+        "total_trades": 8
+      },
+      {
+        "month": 6,
+        "avg_return": 0.007538349011841916,
+        "std_return": 0.03933419904532091,
+        "event_count": 3,
+        "avg_sharpe": 0.07064328575431282,
+        "avg_win_rate": 0.5259589947089948,
+        "total_trades": 3
+      },
+      {
+        "month": 7,
+        "avg_return": -0.01029391095703005,
+        "std_return": 0.047441560088486,
+        "event_count": 10,
+        "avg_sharpe": -1.1848143981484354,
+        "avg_win_rate": 0.45108254659895375,
+        "total_trades": 12
+      },
+      {
+        "month": 8,
+        "avg_return": 0.007952563275481732,
+        "std_return": 0.0410775377127773,
+        "event_count": 11,
+        "avg_sharpe": -0.16546137305878866,
+        "avg_win_rate": 0.4574915824915825,
+        "total_trades": 12
+      },
+      {
+        "month": 9,
+        "avg_return": -0.037322930507290485,
+        "std_return": 0.03450857174829094,
+        "event_count": 3,
+        "avg_sharpe": -2.5867104944037,
+        "avg_win_rate": 0.4488282326992004,
+        "total_trades": 3
+      },
+      {
+        "month": 10,
+        "avg_return": 0.005650299808754822,
+        "std_return": 0.04290411797016342,
+        "event_count": 5,
+        "avg_sharpe": 0.22496165815539743,
+        "avg_win_rate": 0.4896250808015514,
+        "total_trades": 5
+      },
+      {
+        "month": 11,
+        "avg_return": 0.01812442607282468,
+        "std_return": 0.05385824838525139,
+        "event_count": 9,
+        "avg_sharpe": 0.8905275727479043,
+        "avg_win_rate": 0.5572116261771434,
+        "total_trades": 9
+      },
+      {
+        "month": 12,
+        "avg_return": -0.0050747762086839066,
+        "std_return": 0.0686378520222411,
+        "event_count": 9,
+        "avg_sharpe": 0.01634607807856862,
+        "avg_win_rate": 0.47989855823189154,
+        "total_trades": 10
+      }
+    ]
+  },
+  "return_distribution": {
+    "count": 97,
+    "mean": 0.004968086092768933,
+    "std": 0.05095479249596211,
+    "min": -0.1204187263697527,
+    "max": 0.1180648340088799,
+    "median": 0.006654653282144984,
+    "percentile_5": -0.08368344196410275,
+    "percentile_10": -0.07112294353314524,
+    "percentile_25": -0.02675992368257718,
+    "percentile_50": 0.006654653282144984,
+    "percentile_75": 0.04116221474970794,
+    "percentile_90": 0.05941896246626515,
+    "percentile_95": 0.09598982135196649,
+    "skewness": -0.0931693825132317,
+    "kurtosis": -0.1482551454405736,
+    "var_95": -0.08368344196410275,
+    "cvar_95": -0.09847814132676833,
+    "var_99": -0.09581332559888442,
+    "cvar_99": -0.1204187263697527
+  },
+  "trade_behavior": {
+    "total_events": 97,
+    "events_with_trades": 97,
+    "avg_trade_count": 1.0618556701030928,
+    "median_trade_count": 1.0,
+    "max_trade_count": 2,
+    "min_trade_count": 1,
+    "total_trades": 103,
+    "avg_transaction_cost": 0.00025000000000000006,
+    "total_transaction_cost": 0.02425,
+    "avg_holding_period": 26.350515463917525,
+    "median_holding_period": 27.0,
+    "turnover_rate": 0.04029733959311424
+  },
+  "risk_metrics": {
+    "volatility": 0.05095479249596211,
+    "downside_volatility": 0.03220742913392708,
+    "max_drawdown": -0.15109518365002828,
+    "avg_drawdown": -0.046287131346480714,
+    "downside_deviation": 0.03220742913392708,
+    "max_drawdown_mean": -0.046287131346480714,
+    "max_drawdown_std": 0.02670207323216113,
+    "max_drawdown_min": -0.15109518365002828,
+    "max_drawdown_max": -0.005218687297449787
+  }
+}

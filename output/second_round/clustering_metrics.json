@@ -1,0 +1,47 @@
+{
+  "best_k_silhouette": 9,
+  "best_silhouette_score": 0.1392888845273355,
+  "scores": [
+    {
+      "k": 4,
+      "silhouette_score": 0.11234916947271484,
+      "inertia": 1258.0272523642661
+    },
+    {
+      "k": 5,
+      "silhouette_score": 0.1387888018722077,
+      "inertia": 1123.9673916996737
+    },
+    {
+      "k": 6,
+      "silhouette_score": 0.11943663965512677,
+      "inertia": 1047.893878491083
+    },
+    {
+      "k": 7,
+      "silhouette_score": 0.12468195010636779,
+      "inertia": 987.0953429416488
+    },
+    {
+      "k": 8,
+      "silhouette_score": 0.11929577709809082,
+      "inertia": 888.1948579815711
+    },
+    {
+      "k": 9,
+      "silhouette_score": 0.1392888845273355,
+      "inertia": 841.9695986267186
+    },
+    {
+      "k": 10,
+      "silhouette_score": 0.13916109864652398,
+      "inertia": 776.375922661917
+    }
+  ],
+  "n_samples": 97,
+  "feature_dimension": 20,
+  "use_pca": true,
+  "pca_variance_threshold": 0.95,
+  "n_pca_components": 20,
+  "cumulative_variance": 0.9999999999999999
+}

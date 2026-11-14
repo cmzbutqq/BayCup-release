@@ -1,0 +1,1 @@
+选取不同的--force-cluster参数进行实测。不同的参数跑出的结果存在不同的文件夹里(output/real_test_{cluster}，自动选定的则放在output/real_test下)。你只需跑命令，不要动代码

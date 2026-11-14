@@ -1,0 +1,5 @@
+---
+alwaysApply: true
+---
+- 使用uv管理python的虚拟环境
+- 使用uv跑脚本，不要用python跑，本系统没有直接安装python环境

@@ -1,0 +1,98 @@
+{
+  "event_info": {
+    "event_start_date": "2025-11-10",
+    "event_end_date": "2026-05-10",
+    "stock_codes": [
+      "300785.SZ",
+      "002315.SZ",
+      "300418.SZ",
+      "002517.SZ",
+      "301052.SZ",
+      "000892.SZ",
+      "002343.SZ",
+      "300364.SZ",
+      "300654.SZ",
+      "300010.SZ",
+      "603000.SH",
+      "603888.SH",
+      "688256.SH",
+      "300496.SZ",
+      "688018.SH",
+      "300502.SZ",
+      "300308.SZ"
+    ],
+    "n_stocks": 17
+  },
+  "early_features": {
+    "F1": 0.01850625005830543,
+    "F2": 17.0,
+    "F3": 0.5764817365114441,
+    "F4": 0.024330405231591624,
+    "F5": -0.027136436604151704,
+    "F6": -0.0576700397321019,
+    "F7": 0.0,
+    "F8": -0.06218105424686349,
+    "F9": 0.01702439510312318,
+    "F10": 0.0017268936014948426,
+    "F11": null,
+    "F12": null,
+    "F13": null,
+    "F14": 31.150650979814497,
+    "F15": 0.7606223522441021,
+    "F16": 62.301301959628994,
+    "F17": null,
+    "F18": null
+  },
+  "classification_result": {
+    "predicted_cluster": 2,
+    "cluster_probabilities": {
+      "cluster_0": 0.01644456945359707,
+      "cluster_1": 0.9810763597488403,
+      "cluster_2": 0.0007092893938533962
+    }
+  },
+  "intensity_prediction": null,
+  "volatility_forecast": {
+    "n_days": 2,
+    "mean_variance": 0.7931839502336984,
+    "std_variance": 1.1214043292334848,
+    "min_variance": 0.0002313445807495768,
+    "max_variance": 1.5861365558866471
+  },
+  "portfolio_returns": {
+    "n_days": 2,
+    "total_return": -0.008467093071653147,
+    "mean_return": -0.004233546535826574,
+    "std_return": 0.028464650819272116,
+    "cumulative_return": -0.00885428832851376
+  },
+  "optimized_portfolio_returns": {
+    "n_days": 2,
+    "total_return": -0.004233546535826574,
+    "mean_return": -0.002116773267913287,
+    "std_return": 0.014232325409636058,
+    "cumulative_return": -0.00433034535004162,
+    "mean_weight": 0.5,
+    "num_trades": 1,
+    "total_transaction_cost": 0.00025
+  },
+  "statistics": {
+    "portfolio_total_return": -0.008467093071653147,
+    "portfolio_cumulative_return": -0.00885428832851376,
+    "portfolio_mean_return": -0.004233546535826574,
+    "portfolio_std_return": 0.028464650819272116,
+    "portfolio_sharpe_ratio": -0.1487299655529318,
+    "portfolio_max_drawdown": -0.0243610941542411,
+    "volatility_mean": 0.8906087526145802,
+    "volatility_std": 1.058963799774801,
+    "optimized_total_return": -0.004233546535826574,
+    "optimized_cumulative_return": -0.00433034535004162,
+    "optimized_mean_return": -0.002116773267913287,
+    "optimized_std_return": 0.014232325409636058,
+    "optimized_sharpe_ratio": -0.1487299655529318,
+    "optimized_max_drawdown": -0.012180547077120532,
+    "optimized_mean_weight": 0.5,
+    "optimized_num_trades": 1,
+    "optimized_total_transaction_cost": 0.00025
+  }
+}

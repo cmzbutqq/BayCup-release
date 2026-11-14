@@ -48,6 +48,8 @@ class EventAnalyzer:
         event_start_date: str,
         event_estimated_end_date: str,
         estimation_window: int = 252,
+        estimation_start_date: Optional[str] = None,
+        estimation_end_date: Optional[str] = None,
         initial_window_length: int = 30,
         stability_test_window: int = 30,
         factor_type: str = "circulating",
@@ -67,7 +69,11 @@ class EventAnalyzer:
         event_estimated_end_date : str
             事件预估结束日期（YYYY-MM-DD）
         estimation_window : int, default=252
-            三因子模型估计窗口长度（交易日）
+            三因子模型估计窗口长度（交易日），当estimation_start_date和estimation_end_date为None时使用
+        estimation_start_date : Optional[str], default=None
+            估计窗口开始日期（YYYY-MM-DD），如果提供则使用固定日期范围
+        estimation_end_date : Optional[str], default=None
+            估计窗口结束日期（YYYY-MM-DD），如果提供则使用固定日期范围
         initial_window_length : int, default=30
             初始预测终点相对起点的长度L（交易日）
         stability_test_window : int, default=30
@@ -98,11 +104,24 @@ class EventAnalyzer:
         event_start_dt = pd.to_datetime(event_start_date)
         event_est_end_dt = pd.to_datetime(event_estimated_end_date)
         
-        # 计算估计窗口的开始日期（事件开始日期前estimation_window个交易日）
-        # 需要加载足够的历史数据
-        estimation_start_date = (
-            event_start_dt - pd.Timedelta(days=estimation_window * 2)
-        ).strftime("%Y-%m-%d")  # 多加载一些数据以确保有足够的交易日
+        # 确定估计窗口的日期范围
+        # 如果提供了固定日期范围，使用固定日期范围；否则使用相对交易日数量
+        use_fixed_date_range = (estimation_start_date is not None and estimation_end_date is not None)
+        
+        if use_fixed_date_range:
+            # 使用固定日期范围
+            est_start_dt = pd.to_datetime(estimation_start_date)
+            est_end_dt = pd.to_datetime(estimation_end_date)
+            # 数据加载的开始日期：使用估计窗口开始日期（或更早，以确保有足够数据）
+            data_load_start_date = est_start_dt.strftime("%Y-%m-%d")
+            print(f"使用固定日期范围作为估计窗口: {estimation_start_date} 至 {estimation_end_date}")
+        else:
+            # 使用相对交易日数量（原有逻辑）
+            # 计算估计窗口的开始日期（事件开始日期前estimation_window个交易日）
+            # 需要加载足够的历史数据
+            est_start_dt = event_start_dt - pd.Timedelta(days=estimation_window * 2)
+            est_end_dt = event_start_dt
+            data_load_start_date = est_start_dt.strftime("%Y-%m-%d")
         
         # 扩展事件窗口结束日期，以覆盖所有股票可能的窗口终点
         extended_end_date = (
@@ -113,18 +132,18 @@ class EventAnalyzer:
         print("正在加载数据...")
         stock_data = self.data_loader.load_stock_data(
             stock_codes=stock_codes,
-            start_date=estimation_start_date,
+            start_date=data_load_start_date,
             end_date=extended_end_date,
         )
         
         factor_data = self.data_loader.load_factor_data(
-            start_date=estimation_start_date,
+            start_date=data_load_start_date,
             end_date=extended_end_date,
             factor_type=factor_type,
         )
         
         risk_free_rate_data = self.data_loader.load_risk_free_rate(
-            start_date=estimation_start_date,
+            start_date=data_load_start_date,
             end_date=extended_end_date,
         )
         
@@ -166,38 +185,70 @@ class EventAnalyzer:
         for stock_code in stock_codes:
             try:
                 # 获取估计窗口数据
-                # 找到事件开始日期在交易日中的位置
-                future_dates = trading_dates[trading_dates >= event_start_dt]
-                if len(future_dates) == 0:
-                    print(f"警告: 股票 {stock_code} 在事件开始日期后无数据")
-                    continue
-                event_start_idx = trading_dates.get_loc(future_dates[0])
-                
-                est_start_idx = max(0, event_start_idx - estimation_window)
-                est_end_idx = event_start_idx
-                
-                # 检查估计窗口长度
-                est_window_length = est_end_idx - est_start_idx
-                
-                # 如果估计窗口不足，使用所有可用的历史数据（但至少需要60个交易日）
-                if est_window_length < 60:
-                    print(f"警告: 股票 {stock_code} 的历史数据不足，无法提供完整的估计窗口")
-                    print(f"  事件开始日期: {event_start_dt.date()}, 可用交易日数: {est_window_length}")
-                    print(f"  数据起始日期: {trading_dates[0].date()}")
-                    if est_window_length < 30:
-                        print(f"  错误: 可用历史数据少于30个交易日，无法进行模型估计")
+                if use_fixed_date_range:
+                    # 使用固定日期范围
+                    # 找到估计窗口开始和结束日期在交易日中的位置
+                    est_start_dates = trading_dates[trading_dates >= est_start_dt]
+                    est_end_dates = trading_dates[trading_dates <= est_end_dt]
+                    
+                    if len(est_start_dates) == 0 or len(est_end_dates) == 0:
+                        print(f"警告: 股票 {stock_code} 在估计窗口日期范围内无数据")
+                        print(f"  估计窗口: {estimation_start_date} 至 {estimation_end_date}")
                         continue
-                    # 使用所有可用的历史数据
-                    est_start_idx = 0
+                    
+                    est_start_idx = trading_dates.get_loc(est_start_dates[0])
+                    est_end_idx = trading_dates.get_loc(est_end_dates[-1]) + 1  # +1因为切片是左闭右开
+                    
+                    # 确保开始索引小于等于结束索引
+                    if est_start_idx >= est_end_idx:
+                        print(f"错误: 股票 {stock_code} 的估计窗口无效（开始索引 >= 结束索引）")
+                        print(f"  估计窗口: {estimation_start_date} 至 {estimation_end_date}")
+                        continue
+                    
+                    # 获取估计窗口的日期范围
+                    est_window_dates = trading_dates[est_start_idx:est_end_idx]
+                    est_window_length = len(est_window_dates)
+                    
+                    if est_window_length < 30:
+                        print(f"错误: 股票 {stock_code} 在固定估计窗口内的有效交易日少于30个，无法进行模型估计")
+                        print(f"  估计窗口: {estimation_start_date} 至 {estimation_end_date}, 有效交易日数: {est_window_length}")
+                        continue
+                    elif est_window_length < 60:
+                        print(f"警告: 股票 {stock_code} 在固定估计窗口内的有效交易日较少 ({est_window_length}个)，建议至少60个")
+                else:
+                    # 使用相对交易日数量（原有逻辑）
+                    # 找到事件开始日期在交易日中的位置
+                    future_dates = trading_dates[trading_dates >= event_start_dt]
+                    if len(future_dates) == 0:
+                        print(f"警告: 股票 {stock_code} 在事件开始日期后无数据")
+                        continue
+                    event_start_idx = trading_dates.get_loc(future_dates[0])
+                    
+                    est_start_idx = max(0, event_start_idx - estimation_window)
+                    est_end_idx = event_start_idx
+                    
+                    # 检查估计窗口长度
                     est_window_length = est_end_idx - est_start_idx
-                    print(f"  将使用所有可用的历史数据 ({est_window_length}个交易日)")
-                elif est_window_length < estimation_window:
-                    print(f"警告: 股票 {stock_code} 的估计窗口不足要求 ({estimation_window}个交易日)，将使用所有可用历史数据 ({est_window_length}个交易日)")
-                    est_start_idx = 0
-                    est_window_length = est_end_idx - est_start_idx
-                
-                # 获取估计窗口的日期范围
-                est_window_dates = trading_dates[est_start_idx:est_end_idx]
+                    
+                    # 如果估计窗口不足，使用所有可用的历史数据（但至少需要60个交易日）
+                    if est_window_length < 60:
+                        print(f"警告: 股票 {stock_code} 的历史数据不足，无法提供完整的估计窗口")
+                        print(f"  事件开始日期: {event_start_dt.date()}, 可用交易日数: {est_window_length}")
+                        print(f"  数据起始日期: {trading_dates[0].date()}")
+                        if est_window_length < 30:
+                            print(f"  错误: 可用历史数据少于30个交易日，无法进行模型估计")
+                            continue
+                        # 使用所有可用的历史数据
+                        est_start_idx = 0
+                        est_window_length = est_end_idx - est_start_idx
+                        print(f"  将使用所有可用的历史数据 ({est_window_length}个交易日)")
+                    elif est_window_length < estimation_window:
+                        print(f"警告: 股票 {stock_code} 的估计窗口不足要求 ({estimation_window}个交易日)，将使用所有可用历史数据 ({est_window_length}个交易日)")
+                        est_start_idx = 0
+                        est_window_length = est_end_idx - est_start_idx
+                    
+                    # 获取估计窗口的日期范围
+                    est_window_dates = trading_dates[est_start_idx:est_end_idx]
                 
                 # 筛选该股票在估计窗口内的数据
                 stock_data_in_range = merged_data[

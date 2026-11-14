@@ -1,0 +1,97 @@
+{
+  "0": {
+    "occurrence_dist": {
+      "cluster_label": 0,
+      "distribution_type": "poisson",
+      "lambda": 4.388994724501758,
+      "mean_interval": 85.3,
+      "ks_statistic": 0.09306822778338794,
+      "ks_pvalue": 0.8473427676771873,
+      "n_events": 41,
+      "n_intervals": 40
+    },
+    "duration_dist": {
+      "cluster_label": 0,
+      "distribution_type": "lognormal",
+      "mu": 3.4435332018580707,
+      "sigma": 0.07670604714977888,
+      "mean": 31.390243902439025,
+      "ks_statistic": 0.16660564717842286,
+      "ks_pvalue": 0.18322081911235066,
+      "aic": 192.1651542405645,
+      "n_samples": 41,
+      "selection_method": "aic",
+      "all_aic": {
+        "exponential": 366.6127655531291,
+        "weibull": 201.48051722802055,
+        "lognormal": 192.1651542405645
+      }
+    },
+    "n_events": 41
+  },
+  "1": {
+    "occurrence_dist": {
+      "cluster_label": 1,
+      "distribution_type": "poisson",
+      "lambda": 3.8240352976368532,
+      "mean_interval": 98.32352941176471,
+      "ks_statistic": 0.07134529956888114,
+      "ks_pvalue": 0.9901890072146341,
+      "n_events": 35,
+      "n_intervals": 34
+    },
+    "duration_dist": {
+      "cluster_label": 1,
+      "distribution_type": "weibull",
+      "shape": 10.672326717803958,
+      "scale": 31.367079257123144,
+      "mean": 29.771428571428572,
+      "ks_statistic": 0.24316375222929554,
+      "ks_pvalue": 0.026266675309928655,
+      "aic": 192.10980866520026,
+      "n_samples": 35,
+      "selection_method": "aic",
+      "all_aic": {
+        "exponential": 309.54844125767295,
+        "weibull": 192.10980866520026,
+        "lognormal": 208.4216512628931
+      }
+    },
+    "n_events": 35
+  },
+  "2": {
+    "occurrence_dist": {
+      "cluster_label": 2,
+      "distribution_type": "poisson",
+      "lambda": 2.386475008167266,
+      "mean_interval": 161.10526315789474,
+      "ks_statistic": 0.18318634306796222,
+      "ks_pvalue": 0.49017225612185333,
+      "n_events": 20,
+      "n_intervals": 19
+    },
+    "duration_dist": {
+      "cluster_label": 2,
+      "distribution_type": "lognormal",
+      "mu": 3.4432099102086537,
+      "sigma": 0.06338754003471679,
+      "mean": 31.35,
+      "ks_statistic": 0.1921591872299151,
+      "ks_pvalue": 0.40035373912805217,
+      "aic": 88.14641908556247,
+      "n_samples": 20,
+      "selection_method": "aic",
+      "all_aic": {
+        "exponential": 179.80857068315714,
+        "weibull": 90.01037956652696,
+        "lognormal": 88.14641908556247
+      }
+    },
+    "n_events": 20
+  },
+  "3": {
+    "occurrence_dist": null,
+    "duration_dist": null,
+    "n_events": 1
+  }
+}
